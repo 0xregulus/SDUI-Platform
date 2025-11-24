@@ -1,0 +1,115 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
+{
+  "dataBindings": {
+    "RECENT_TRANSACTIONS": {
+      "endpoint": "/api/transactions/recent_br",
+    },
+  },
+  "experiments": {
+    "exp_home_hero": "B",
+    "home_list_layout": "v2",
+  },
+  "layout": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "initials": "HT",
+              "name": "Hello there",
+              "subtitle": "Premium",
+            },
+            "type": "profile_dropdown",
+          },
+        ],
+        "props": {
+          "title": "Home",
+        },
+        "type": "toolbar",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "description": "Available across accounts",
+              "eyebrow": "Total balance",
+              "id": "balance_tile",
+              "title": "$12,480.00",
+            },
+            "type": "bento_grid_item",
+          },
+          {
+            "children": [],
+            "props": {
+              "ctaLabel": "Redeem",
+              "description": "2.4k points",
+              "id": "rewards_tile",
+              "title": "Rewards",
+              "tone": "accent",
+            },
+            "type": "bento_grid_item",
+          },
+        ],
+        "props": {
+          "columns": 2,
+        },
+        "type": "bento_grid",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "id": "btn_send",
+              "label": "Send money",
+            },
+            "type": "attract_button",
+          },
+          {
+            "children": [],
+            "props": {
+              "hint": "Hold to confirm",
+              "id": "btn_request",
+              "label": "Request payment",
+            },
+            "type": "hold_button",
+          },
+        ],
+        "props": {
+          "title": "Quick actions",
+        },
+        "type": "section",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "data": {
+              "source": "RECENT_TRANSACTIONS",
+            },
+            "props": {
+              "id": "recent_activity",
+            },
+            "type": "list_v2",
+          },
+        ],
+        "props": {
+          "title": "Recent activity",
+        },
+        "type": "section",
+      },
+    ],
+    "props": {},
+    "type": "screen",
+  },
+  "meta": undefined,
+  "schemaVersion": "1.0.0",
+  "screenId": "home",
+  "trackingId": "home_B_v2",
+  "version": "1.0.0",
+}
+`;

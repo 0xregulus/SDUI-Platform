@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "lib": ["ES2020", "DOM"],
+    "strict": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@sdui/ui-schema": ["packages/ui-schema/src/index.ts"],
+      "@sdui/ui-server": ["packages/ui-server/src/index.ts"],
+      "@sdui/ui-web": ["packages/ui-web/src/index.ts"],
+      "@sdui/ui-native": ["packages/ui-native/src/index.ts"],
+      "@sdui/ui-schema/*": ["packages/ui-schema/src/*"],
+      "@sdui/ui-server/*": ["packages/ui-server/src/*"],
+      "@sdui/ui-web/*": ["packages/ui-web/src/*"],
+      "@sdui/ui-native/*": ["packages/ui-native/src/*"],
+      "@sdui/native-ui": ["packages/native-ui/src"]
+    }
+  }
+}

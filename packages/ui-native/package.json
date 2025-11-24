@@ -1,0 +1,17 @@
+{
+  "name": "@sdui/ui-native",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@sdui/ui-schema": "0.1.0",
+    "@sdui/native-ui": "0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "rm -rf dist"
+  }
+}

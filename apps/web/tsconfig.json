@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "moduleResolution": "Bundler",
+    "module": "ESNext"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/ui-schema" },
+    { "path": "../../packages/ui-server" },
+    { "path": "../../packages/ui-web" }
+  ]
+}

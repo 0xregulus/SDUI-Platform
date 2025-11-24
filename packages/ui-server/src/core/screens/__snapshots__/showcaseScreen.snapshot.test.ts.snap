@@ -1,0 +1,353 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`showcaseScreen > matches snapshot 1`] = `
+{
+  "dataBindings": undefined,
+  "experiments": {},
+  "layout": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "name": "Taylor Jensen",
+              "subtitle": "Product Designer",
+            },
+            "type": "profile_dropdown",
+          },
+        ],
+        "props": {
+          "title": "Showcase",
+        },
+        "type": "toolbar",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "description": "Main account",
+              "eyebrow": "Balance",
+              "id": "grid_balance",
+              "title": "$8,120",
+            },
+            "type": "bento_grid_item",
+          },
+          {
+            "children": [],
+            "props": {
+              "ctaLabel": "Insights",
+              "description": "This week: $640",
+              "id": "grid_spend",
+              "title": "Spending",
+              "tone": "accent",
+            },
+            "type": "bento_grid_item",
+          },
+        ],
+        "props": {
+          "columns": 2,
+        },
+        "type": "bento_grid",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "id": "showcase_attract",
+              "label": "Attract action",
+            },
+            "type": "attract_button",
+          },
+          {
+            "children": [],
+            "props": {
+              "hint": "Long press",
+              "id": "showcase_hold",
+              "label": "Hold to confirm",
+            },
+            "type": "hold_button",
+          },
+          {
+            "children": [],
+            "props": {
+              "id": "showcase_loader",
+            },
+            "type": "loader",
+          },
+        ],
+        "props": {
+          "title": "Buttons & Loader",
+        },
+        "type": "section",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "data": {
+                "items": [
+                  {
+                    "amount": "-$120",
+                    "badge": "Priority",
+                    "direction": "out",
+                    "id": "tx-1",
+                    "subtitle": "Today",
+                    "title": "Transfer to Jane",
+                  },
+                  {
+                    "amount": "+$2,400",
+                    "direction": "in",
+                    "id": "tx-2",
+                    "subtitle": "Yesterday",
+                    "title": "Salary",
+                  },
+                ],
+              },
+              "id": "showcase_transfers",
+            },
+            "type": "list_v2",
+          },
+        ],
+        "props": {
+          "title": "Transfers",
+        },
+        "type": "section",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "id": "card_showcase",
+              "title": "Coconut Card",
+              "description": "Tap to manage your virtual and physical cards.",
+            },
+            "type": "card",
+          },
+        ],
+        "props": {
+          "id": "showcase_tabs",
+          "tabs": [
+            {
+              "id": "tab1",
+              "label": "Cards",
+            },
+            {
+              "id": "tab2",
+              "label": "Rewards",
+            },
+          ],
+        },
+        "type": "smooth_tab",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "amount": "-$80",
+              "direction": "out",
+              "id": "drawer_transfer",
+              "subtitle": "Clears tomorrow",
+              "title": "Pending transfer",
+            },
+            "type": "currency_transfer",
+          },
+        ],
+        "props": {
+          "subtitle": "Great for contextual info",
+          "title": "Drawer",
+        },
+        "type": "smooth_drawer",
+      },
+    ],
+    "props": {},
+    "type": "screen",
+  },
+  "meta": undefined,
+  "schemaVersion": "1.0.0",
+  "screenId": "showcase",
+  "trackingId": "showcase_screen",
+  "version": "1.0.0",
+}
+`;
+
+exports[`showcaseScreenDefinition > builds snapshot 1`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "props": {
+        "headline": "Component showcase",
+        "subheadline": "Placeholder preview",
+      },
+      "type": "hero",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "id": "btn_primary",
+            "label": "Primary",
+          },
+          "type": "button",
+        },
+      ],
+      "props": {
+        "title": "Buttons",
+      },
+      "type": "section",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "id": "tile_1",
+                  "label": "Tile",
+                  "value": "Value",
+                },
+                "type": "tile",
+              },
+              {
+                "children": [],
+                "props": {
+                  "id": "tile_2",
+                  "label": "Tile",
+                  "value": "Value",
+                },
+                "type": "tile",
+              },
+            ],
+            "id": "list_basic",
+          },
+          "type": "list",
+        },
+      ],
+      "props": {
+        "title": "Lists",
+      },
+      "type": "section",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "children": [
+                    {
+                      "children": [],
+                      "props": {
+                        "message": "Inline banner",
+                      },
+                      "type": "banner",
+                    },
+                  ],
+                  "id": "card_1",
+                },
+                "type": "card",
+              },
+              {
+                "children": [],
+                "props": {
+                  "children": [
+                    {
+                      "children": [],
+                      "props": {
+                        "id": "btn_card",
+                        "label": "Action",
+                      },
+                      "type": "button",
+                    },
+                  ],
+                  "id": "card_2",
+                },
+                "type": "card",
+              },
+            ],
+            "id": "list_v2",
+          },
+          "type": "list_v2",
+        },
+      ],
+      "props": {
+        "title": "List V2",
+      },
+      "type": "section",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "props": {
+                "id": "input_name",
+                "label": "Name",
+                "name": "name",
+              },
+              "type": "input",
+            },
+            {
+              "children": [],
+              "props": {
+                "id": "input_email",
+                "label": "Email",
+                "name": "email",
+              },
+              "type": "input",
+            },
+            {
+              "children": [],
+              "props": {
+                "id": "btn_submit",
+                "label": "Submit",
+              },
+              "type": "button",
+            },
+          ],
+          "props": {
+            "id": "form_demo",
+          },
+          "type": "form",
+        },
+      ],
+      "props": {
+        "title": "Form",
+      },
+      "type": "section",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "props": {
+            "id": "banner_info",
+            "message": "Informational banner",
+          },
+          "type": "banner",
+        },
+      ],
+      "props": {
+        "title": "Banners",
+      },
+      "type": "section",
+    },
+  ],
+  "props": {},
+  "type": "screen",
+}
+`;

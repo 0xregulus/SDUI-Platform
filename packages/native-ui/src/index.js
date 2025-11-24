@@ -1,0 +1,24 @@
+// Thin wrappers representing React Native components that align with schema semantic types.
+// Replace with real RN component implementations or wrappers when integrating.
+export const Screen = (props) => ({ component: "NativeScreen", props });
+export const Section = (props) => ({ component: "NativeSection", props });
+export const Hero = (props) => ({ component: "NativeHero", props });
+export const HeroCompact = (props) => ({ component: "NativeHeroCompact", props });
+export const Button = (props) => ({ component: "NativeButton", props });
+export const List = (props) => ({ component: "NativeList", props });
+export const ListV2 = (props) => ({ component: "NativeListV2", props });
+export const Tile = (props) => ({ component: "NativeTile", props });
+export const Banner = (props) => ({ component: "NativeBanner", props });
+export const Card = (props) => ({ component: "NativeCard", props });
+export const Form = (props) => ({ component: "NativeForm", props });
+export const Input = (props) => ({ component: "NativeInput", props });
+export const BentoGrid = (props) => ({ component: "NativeBentoGrid", props });
+export const BentoGridItem = (props) => ({ component: "NativeBentoGridItem", props });
+export const AttractButton = (props) => ({ component: "NativeAttractButton", props });
+export const HoldButton = (props) => ({ component: "NativeHoldButton", props });
+export const Loader = (props) => ({ component: "NativeLoader", props });
+export const CurrencyTransfer = (props) => ({ component: "NativeCurrencyTransfer", props });
+export const ProfileDropdown = (props) => ({ component: "NativeProfileDropdown", props });
+export const Toolbar = (props) => ({ component: "NativeToolbar", props });
+export const SmoothTab = (props) => ({ component: "NativeSmoothTab", props });
+export const SmoothDrawer = (props) => ({ component: "NativeSmoothDrawer", props });

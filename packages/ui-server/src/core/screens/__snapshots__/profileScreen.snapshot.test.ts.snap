@@ -1,0 +1,154 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
+{
+  "dataBindings": {
+    "PROFILE_DETAILS": {
+      "endpoint": "/api/profile/details-br",
+    },
+  },
+  "experiments": {},
+  "layout": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [],
+            "data": {
+              "source": "PROFILE_DETAILS",
+            },
+            "props": {
+              "id": "profile_summary",
+            },
+            "type": "profile_dropdown",
+          },
+        ],
+        "props": {
+          "title": "Profile",
+        },
+        "type": "toolbar",
+      },
+      {
+        "children": [
+          {
+            "children": [],
+            "props": {
+              "description": "Loyalty rewards unlocked",
+              "eyebrow": "Status",
+              "id": "profile_status",
+              "title": "Premium",
+            },
+            "type": "bento_grid_item",
+          },
+          {
+            "children": [],
+            "props": {
+              "ctaLabel": "Manage",
+              "description": "2FA enabled",
+              "id": "profile_security",
+              "title": "Security",
+              "tone": "accent",
+            },
+            "type": "bento_grid_item",
+          },
+        ],
+        "props": {
+          "columns": 2,
+        },
+        "type": "bento_grid",
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "data": {
+                  "source": "PROFILE_DETAILS",
+                },
+                "props": {
+                  "field": "name",
+                  "id": "profile_name",
+                  "label": "Name",
+                },
+                "type": "tile",
+              },
+              {
+                "children": [],
+                "data": {
+                  "source": "PROFILE_DETAILS",
+                },
+                "props": {
+                  "field": "email",
+                  "id": "profile_email",
+                  "label": "Email",
+                },
+                "type": "tile",
+              },
+            ],
+            "props": {
+              "id": "profile_card",
+            },
+            "type": "card",
+          },
+        ],
+        "props": {
+          "subtitle": "Loaded from bindings",
+          "title": "Account details",
+        },
+        "type": "smooth_drawer",
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "id": "input_name",
+                  "label": "Name",
+                  "name": "name",
+                },
+                "type": "input",
+              },
+              {
+                "children": [],
+                "props": {
+                  "id": "input_email",
+                  "label": "Email",
+                  "name": "email",
+                },
+                "type": "input",
+              },
+              {
+                "children": [],
+                "props": {
+                  "hint": "Secure save",
+                  "id": "btn_save",
+                  "label": "Hold to save",
+                },
+                "type": "hold_button",
+              },
+            ],
+            "props": {
+              "id": "profile_form",
+            },
+            "type": "form",
+          },
+        ],
+        "props": {
+          "title": "Edit profile",
+        },
+        "type": "section",
+      },
+    ],
+    "props": {},
+    "type": "screen",
+  },
+  "meta": undefined,
+  "schemaVersion": "1.0.0",
+  "screenId": "profile",
+  "trackingId": "profile_user-123",
+  "version": "1.0.0",
+}
+`;
