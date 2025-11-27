@@ -19,11 +19,11 @@ export class ScreenRegistry {
     return Array.from(this.definitions.keys());
   }
 
-  async build(screenId: string, context: UserContext): Promise<UISchema> {
+  async build(screenId: string, context: UserContext, options?: Partial<BuildScreenOptions>): Promise<UISchema> {
     const definition = this.get(screenId);
     if (!definition) {
       throw new Error(`Screen ${screenId} is not registered`);
     }
-    return buildScreenFromDefinition(definition, context, this.options);
+    return buildScreenFromDefinition(definition, context, { ...this.options, ...options });
   }
 }

@@ -10,6 +10,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "name": "Taylor Jensen",
               "subtitle": "Product Designer",
@@ -17,6 +18,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
             "type": "profile_dropdown",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Showcase",
         },
@@ -26,6 +28,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "description": "Main account",
               "eyebrow": "Balance",
@@ -36,6 +39,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
           },
           {
             "children": [],
+            "data": undefined,
             "props": {
               "ctaLabel": "Insights",
               "description": "This week: $640",
@@ -46,6 +50,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
             "type": "bento_grid_item",
           },
         ],
+        "data": undefined,
         "props": {
           "columns": 2,
         },
@@ -55,6 +60,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "id": "showcase_attract",
               "label": "Attract action",
@@ -63,6 +69,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
           },
           {
             "children": [],
+            "data": undefined,
             "props": {
               "hint": "Long press",
               "id": "showcase_hold",
@@ -72,12 +79,14 @@ exports[`showcaseScreen > matches snapshot 1`] = `
           },
           {
             "children": [],
+            "data": undefined,
             "props": {
               "id": "showcase_loader",
             },
             "type": "loader",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Buttons & Loader",
         },
@@ -87,6 +96,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "data": {
                 "items": [
@@ -112,6 +122,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
             "type": "list_v2",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Transfers",
         },
@@ -121,14 +132,16 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
+              "description": "Tap to manage your virtual and physical cards.",
               "id": "card_showcase",
               "title": "Coconut Card",
-              "description": "Tap to manage your virtual and physical cards.",
             },
             "type": "card",
           },
         ],
+        "data": undefined,
         "props": {
           "id": "showcase_tabs",
           "tabs": [
@@ -148,6 +161,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "amount": "-$80",
               "direction": "out",
@@ -158,6 +172,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
             "type": "currency_transfer",
           },
         ],
+        "data": undefined,
         "props": {
           "subtitle": "Great for contextual info",
           "title": "Drawer",
@@ -165,6 +180,7 @@ exports[`showcaseScreen > matches snapshot 1`] = `
         "type": "smooth_drawer",
       },
     ],
+    "data": undefined,
     "props": {},
     "type": "screen",
   },
@@ -173,181 +189,5 @@ exports[`showcaseScreen > matches snapshot 1`] = `
   "screenId": "showcase",
   "trackingId": "showcase_screen",
   "version": "1.0.0",
-}
-`;
-
-exports[`showcaseScreenDefinition > builds snapshot 1`] = `
-{
-  "children": [
-    {
-      "children": [],
-      "props": {
-        "headline": "Component showcase",
-        "subheadline": "Placeholder preview",
-      },
-      "type": "hero",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "id": "btn_primary",
-            "label": "Primary",
-          },
-          "type": "button",
-        },
-      ],
-      "props": {
-        "title": "Buttons",
-      },
-      "type": "section",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "children": [
-              {
-                "children": [],
-                "props": {
-                  "id": "tile_1",
-                  "label": "Tile",
-                  "value": "Value",
-                },
-                "type": "tile",
-              },
-              {
-                "children": [],
-                "props": {
-                  "id": "tile_2",
-                  "label": "Tile",
-                  "value": "Value",
-                },
-                "type": "tile",
-              },
-            ],
-            "id": "list_basic",
-          },
-          "type": "list",
-        },
-      ],
-      "props": {
-        "title": "Lists",
-      },
-      "type": "section",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "children": [
-              {
-                "children": [],
-                "props": {
-                  "children": [
-                    {
-                      "children": [],
-                      "props": {
-                        "message": "Inline banner",
-                      },
-                      "type": "banner",
-                    },
-                  ],
-                  "id": "card_1",
-                },
-                "type": "card",
-              },
-              {
-                "children": [],
-                "props": {
-                  "children": [
-                    {
-                      "children": [],
-                      "props": {
-                        "id": "btn_card",
-                        "label": "Action",
-                      },
-                      "type": "button",
-                    },
-                  ],
-                  "id": "card_2",
-                },
-                "type": "card",
-              },
-            ],
-            "id": "list_v2",
-          },
-          "type": "list_v2",
-        },
-      ],
-      "props": {
-        "title": "List V2",
-      },
-      "type": "section",
-    },
-    {
-      "children": [
-        {
-          "children": [
-            {
-              "children": [],
-              "props": {
-                "id": "input_name",
-                "label": "Name",
-                "name": "name",
-              },
-              "type": "input",
-            },
-            {
-              "children": [],
-              "props": {
-                "id": "input_email",
-                "label": "Email",
-                "name": "email",
-              },
-              "type": "input",
-            },
-            {
-              "children": [],
-              "props": {
-                "id": "btn_submit",
-                "label": "Submit",
-              },
-              "type": "button",
-            },
-          ],
-          "props": {
-            "id": "form_demo",
-          },
-          "type": "form",
-        },
-      ],
-      "props": {
-        "title": "Form",
-      },
-      "type": "section",
-    },
-    {
-      "children": [
-        {
-          "children": [],
-          "props": {
-            "id": "banner_info",
-            "message": "Informational banner",
-          },
-          "type": "banner",
-        },
-      ],
-      "props": {
-        "title": "Banners",
-      },
-      "type": "section",
-    },
-  ],
-  "props": {},
-  "type": "screen",
 }
 `;

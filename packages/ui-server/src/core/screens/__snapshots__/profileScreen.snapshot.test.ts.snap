@@ -23,6 +23,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
             "type": "profile_dropdown",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Profile",
         },
@@ -32,6 +33,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "description": "Loyalty rewards unlocked",
               "eyebrow": "Status",
@@ -42,6 +44,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
           },
           {
             "children": [],
+            "data": undefined,
             "props": {
               "ctaLabel": "Manage",
               "description": "2FA enabled",
@@ -52,6 +55,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
             "type": "bento_grid_item",
           },
         ],
+        "data": undefined,
         "props": {
           "columns": 2,
         },
@@ -86,12 +90,14 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
                 "type": "tile",
               },
             ],
+            "data": undefined,
             "props": {
               "id": "profile_card",
             },
             "type": "card",
           },
         ],
+        "data": undefined,
         "props": {
           "subtitle": "Loaded from bindings",
           "title": "Account details",
@@ -104,6 +110,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
             "children": [
               {
                 "children": [],
+                "data": undefined,
                 "props": {
                   "id": "input_name",
                   "label": "Name",
@@ -113,6 +120,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
               },
               {
                 "children": [],
+                "data": undefined,
                 "props": {
                   "id": "input_email",
                   "label": "Email",
@@ -122,6 +130,7 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
               },
               {
                 "children": [],
+                "data": undefined,
                 "props": {
                   "hint": "Secure save",
                   "id": "btn_save",
@@ -130,18 +139,21 @@ exports[`profileScreenDefinition snapshot > matches schema snapshot 1`] = `
                 "type": "hold_button",
               },
             ],
+            "data": undefined,
             "props": {
               "id": "profile_form",
             },
             "type": "form",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Edit profile",
         },
         "type": "section",
       },
     ],
+    "data": undefined,
     "props": {},
     "type": "screen",
   },

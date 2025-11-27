@@ -278,7 +278,7 @@ export function App() {
       });
       Object.entries(built.dataBindings ?? {}).forEach(([key, config]) => {
         if (resolvedWithFallback[key] !== undefined) return;
-        const fallback = mockDataByEndpoint[config.endpoint];
+        const fallback = mockDataByEndpoint[(config as any).endpoint];
         if (fallback !== undefined) {
           resolvedWithFallback[key] = fallback;
         }

@@ -17,6 +17,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "initials": "HT",
               "name": "Hello there",
@@ -25,6 +26,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
             "type": "profile_dropdown",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Home",
         },
@@ -34,6 +36,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "description": "Available across accounts",
               "eyebrow": "Total balance",
@@ -44,6 +47,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
           },
           {
             "children": [],
+            "data": undefined,
             "props": {
               "ctaLabel": "Redeem",
               "description": "2.4k points",
@@ -54,6 +58,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
             "type": "bento_grid_item",
           },
         ],
+        "data": undefined,
         "props": {
           "columns": 2,
         },
@@ -63,6 +68,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
         "children": [
           {
             "children": [],
+            "data": undefined,
             "props": {
               "id": "btn_send",
               "label": "Send money",
@@ -71,6 +77,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
           },
           {
             "children": [],
+            "data": undefined,
             "props": {
               "hint": "Hold to confirm",
               "id": "btn_request",
@@ -79,6 +86,7 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
             "type": "hold_button",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Quick actions",
         },
@@ -97,12 +105,14 @@ exports[`homeScreenDefinition snapshot > matches schema snapshot 1`] = `
             "type": "list_v2",
           },
         ],
+        "data": undefined,
         "props": {
           "title": "Recent activity",
         },
         "type": "section",
       },
     ],
+    "data": undefined,
     "props": {},
     "type": "screen",
   },
