@@ -1,13 +1,19 @@
 import React from "react";
 import { renderSchema, resolveDataBindings } from "@sdui/ui-web";
-import { buildScreenFromDefinition, homeScreenDefinition } from "@sdui/ui-server";
+import {
+  buildScreenFromDefinition,
+  homeScreenDefinition,
+  profileScreenDefinition,
+  showcaseScreenDefinition
+} from "@sdui/ui-server";
 import {
   ConfigCapabilitiesService,
   ConfigRolloutMatrixService,
   InMemoryExperimentsService,
-  InMemoryFeatureFlagsService
+  InMemoryFeatureFlagsService,
+  BuildScreenOptions
 } from "@sdui/ui-server";
-import { UserContext, validateUISchema } from "@sdui/ui-schema";
+import { UserContext, UISchema, Platform } from "@sdui/ui-schema";
 import "./styles.css";
 import {
   Badge,
@@ -40,13 +46,39 @@ type InspectorParams = {
   home_list_layout?: string;
 };
 
+const SCREEN_OPTIONS = ["home", "profile", "showcase"];
+const PLATFORM_OPTIONS = ["web", "ios", "android"];
+const HERO_EXPERIMENT_OPTIONS = ["A", "B"];
+const HOME_LIST_LAYOUT_OPTIONS = ["v1", "v2"];
+const LOCAL_DEFINITIONS: Record<string, any> = {
+  home: homeScreenDefinition,
+  profile: profileScreenDefinition,
+  showcase: showcaseScreenDefinition
+};
+type ActivePage = "inspector" | "manager";
+
 function makeContext(params: InspectorParams): UserContext {
   return {
-    platform: params.platform || "web",
+    platform: (params.platform as Platform) || "web",
     appVersion: params.appVersion || "1.0.0",
     locale: navigator.language,
     country: params.country || undefined,
     segment: params.segment || undefined
+  };
+}
+
+function createServices(params: InspectorParams): Omit<BuildScreenOptions, "metrics" | "logger" | "fallbackComponent"> {
+  return {
+    featureFlags: new InMemoryFeatureFlagsService({
+      flag_home_quick_actions: true,
+      flag_profile_edit: true
+    }),
+    experiments: new InMemoryExperimentsService({
+      exp_home_hero: params.exp_home_hero ?? "A",
+      home_list_layout: params.home_list_layout ?? "v1"
+    }),
+    rollouts: new ConfigRolloutMatrixService(),
+    capabilities: new ConfigCapabilitiesService()
   };
 }
 
@@ -87,13 +119,14 @@ function useInspectorLogs() {
 }
 
 export function App() {
-  const [schema, setSchema] = React.useState<any>(null);
+  const [schema, setSchema] = React.useState<UISchema | null>(null);
   const [resolvedData, setResolvedData] = React.useState<Record<string, unknown>>({});
   const [loading, setLoading] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [bindingStatus, setBindingStatus] = React.useState<BindingState>({});
   const [usingServerSchema, setUsingServerSchema] = React.useState(false);
   const [rendered, setRendered] = React.useState<React.ReactNode>(null);
+  const [activePage, setActivePage] = React.useState<ActivePage>("inspector");
   const [params, setParams] = React.useState<InspectorParams>({
     screenId: new URLSearchParams(window.location.search).get("screenId") ?? "home",
     platform: "web",
@@ -103,18 +136,38 @@ export function App() {
     exp_home_hero: "A",
     home_list_layout: "v1"
   });
-  const { events, push, forwardAnalytics, setForwardAnalytics } = useInspectorLogs();
-  const [editorJson, setEditorJson] = React.useState<string>(() => {
-    try {
-      return localStorage.getItem("cms_editor_json") ?? "";
-    } catch {
-      return "";
-    }
+  const [layoutScreen, setLayoutScreen] = React.useState<string>("home");
+  const [layoutVersion, setLayoutVersion] = React.useState<string>("v1");
+  const [layoutDraft, setLayoutDraft] = React.useState<string>('{\n  "type": "screen",\n  "props": {}\n}');
+  const [layoutStatus, setLayoutStatus] = React.useState<string>("");
+  const [experimentsList, setExperimentsList] = React.useState<
+    { name: string; control: string; treatment: string; status: string; audience: string }[]
+  >([
+    { name: "exp_home_hero", control: "A", treatment: "B", status: "active", audience: "all" },
+    { name: "home_list_layout", control: "v1", treatment: "v2", status: "ramp 25%", audience: "US" }
+  ]);
+  const [newExperiment, setNewExperiment] = React.useState({
+    name: "exp_home_hero",
+    control: "A",
+    treatment: "B",
+    audience: "all"
   });
-  const [editorStatus, setEditorStatus] = React.useState<string>("");
-  const [cmsStoreMessage, setCmsStoreMessage] = React.useState<string>("");
+  const [segmentsList, setSegmentsList] = React.useState<
+    { name: string; country?: string; rule: string; users: number; status: string }[]
+  >([
+    { name: "beta_users", country: "US", rule: "appVersion >= 2.0.0", users: 2400, status: "active" },
+    { name: "loyalty_gold", country: "BR", rule: "loyaltyStatus = Gold", users: 1200, status: "paused" }
+  ]);
+  const [newSegment, setNewSegment] = React.useState({
+    name: "beta_users",
+    country: "US",
+    rule: "appVersion >= 2.0.0",
+    status: "active"
+  });
+  const [managerMessage, setManagerMessage] = React.useState<string>("");
+  const { events, push, forwardAnalytics, setForwardAnalytics } = useInspectorLogs();
 
-  const mockDataByEndpoint = React.useMemo(
+  const mockDataByEndpoint: Record<string, any> = React.useMemo(
     () => ({
       "/api/transactions/recent": {
         items: [
@@ -150,6 +203,62 @@ export function App() {
     []
   );
 
+  const handleSaveLayout = React.useCallback(
+    (publish: boolean) => {
+      const ts = new Date().toLocaleTimeString();
+      setLayoutStatus(`${publish ? "Published" : "Draft"} saved for ${layoutScreen} v${layoutVersion} at ${ts}`);
+      setManagerMessage(`Layout ${publish ? "published" : "drafted"} for ${layoutScreen}`);
+      push(`layout_${publish ? "publish" : "draft"}_${layoutScreen}`);
+    },
+    [layoutScreen, layoutVersion, push]
+  );
+
+  const handleCreateExperiment = React.useCallback(
+    (status: string) => {
+      const name = newExperiment.name.trim();
+      if (!name) return;
+      setExperimentsList((prev) => {
+        const filtered = prev.filter((exp) => exp.name !== name);
+        return [
+          ...filtered,
+          {
+            name,
+            control: newExperiment.control || "A",
+            treatment: newExperiment.treatment || "B",
+            audience: newExperiment.audience || "all",
+            status
+          }
+        ];
+      });
+      setManagerMessage(`Experiment ${name} ${status}`);
+      push(`experiment_${status}_${name}`);
+    },
+    [newExperiment, push]
+  );
+
+  const handleCreateSegment = React.useCallback(
+    (status: string) => {
+      const name = newSegment.name.trim();
+      if (!name) return;
+      setSegmentsList((prev) => {
+        const filtered = prev.filter((seg) => seg.name !== name);
+        return [
+          ...filtered,
+          {
+            name,
+            country: newSegment.country || undefined,
+            rule: newSegment.rule || "true",
+            users: Math.max(100, Math.floor(Math.random() * 5000)),
+            status
+          }
+        ];
+      });
+      setManagerMessage(`Segment ${name} ${status}`);
+      push(`segment_${status}_${name}`);
+    },
+    [newSegment, push]
+  );
+
   const hydrate = React.useCallback(
     async (built: any, markServer: boolean) => {
       setSchema(built);
@@ -159,7 +268,7 @@ export function App() {
 
       const { data, errors: errs } = await resolveDataBindings(
         built,
-        async (config) => mockDataByEndpoint[config.endpoint] ?? { items: [] },
+        async (config: any) => mockDataByEndpoint[config.endpoint] ?? { items: [] },
         { retries: 2, timeoutMs: 1500 }
       );
 
@@ -203,18 +312,11 @@ export function App() {
       setLoading(true);
       try {
         const ctx = makeContext(params);
+        const localDefinition = LOCAL_DEFINITIONS[params.screenId] ?? homeScreenDefinition;
         const built =
           source === "server"
             ? await fetchServerSchema(params, 1500)
-            : await buildScreenFromDefinition(homeScreenDefinition, ctx, {
-              featureFlags: new InMemoryFeatureFlagsService({ flag_home_quick_actions: true }),
-              experiments: new InMemoryExperimentsService({
-                exp_home_hero: params.exp_home_hero ?? "A",
-                home_list_layout: params.home_list_layout ?? "v1"
-              }),
-              rollouts: new ConfigRolloutMatrixService(),
-              capabilities: new ConfigCapabilitiesService()
-            });
+            : await buildScreenFromDefinition(localDefinition, ctx, createServices(params));
         await hydrate(built, source === "server");
         push(`${source} schema loaded (${params.screenId})`);
       } catch (error) {
@@ -222,15 +324,8 @@ export function App() {
         if (source === "server") {
           // fallback to local definition if server fails
           const ctx = makeContext(params);
-          const built = await buildScreenFromDefinition(homeScreenDefinition, ctx, {
-            featureFlags: new InMemoryFeatureFlagsService({ flag_home_quick_actions: true }),
-            experiments: new InMemoryExperimentsService({
-              exp_home_hero: params.exp_home_hero ?? "A",
-              home_list_layout: params.home_list_layout ?? "v1"
-            }),
-            rollouts: new ConfigRolloutMatrixService(),
-            capabilities: new ConfigCapabilitiesService()
-          });
+          const localDefinition = LOCAL_DEFINITIONS[params.screenId] ?? homeScreenDefinition;
+          const built = await buildScreenFromDefinition(localDefinition, ctx, createServices(params));
           await hydrate(built, false);
         }
       } finally {
@@ -240,280 +335,473 @@ export function App() {
     [hydrate, params, push]
   );
 
+  const autoLoadGuard = React.useRef(true);
   React.useEffect(() => {
-    loadSchema("server");
-  }, [loadSchema]);
-
-  const validateAndPreview = React.useCallback(
-    async (raw: string) => {
-      try {
-        const parsed = JSON.parse(raw);
-        const validation = validateUISchema(parsed);
-        if (!validation.valid) {
-          setEditorStatus(`Schema invalid: ${validation.errors?.[0]?.message ?? "unknown error"}`);
-          return;
-        }
-        await hydrate(parsed, false);
-        setEditorStatus("Schema validated and loaded for preview");
-        push("cms_preview_loaded");
-      } catch (error) {
-        setEditorStatus(`Parse error: ${(error as Error).message}`);
-      }
-    },
-    [hydrate, push]
-  );
-
-  const saveToCmsStore = React.useCallback(
-    (status: "draft" | "published") => {
-      try {
-        const record = { status, savedAt: new Date().toISOString(), payload: editorJson };
-        localStorage.setItem(`cms_${status}_schema`, JSON.stringify(record));
-        localStorage.setItem("cms_editor_json", editorJson);
-        setCmsStoreMessage(`${status === "draft" ? "Draft" : "Published"} saved at ${record.savedAt}`);
-        push(`cms_${status}_saved`);
-      } catch {
-        setCmsStoreMessage("Unable to save to mock store (localStorage unavailable)");
-      }
-    },
-    [editorJson, push]
-  );
+    const delay = autoLoadGuard.current ? 0 : 250;
+    const timer = setTimeout(() => {
+      loadSchema("server");
+    }, delay);
+    autoLoadGuard.current = false;
+    return () => clearTimeout(timer);
+  }, [
+    loadSchema,
+    params.screenId,
+    params.exp_home_hero,
+    params.home_list_layout,
+    params.platform,
+    params.appVersion,
+    params.country,
+    params.segment
+  ]);
 
   const hasErrors = Object.keys(errors).length > 0;
   const bindingKeys = Object.keys(bindingStatus);
   const errorBindings = bindingKeys.filter((key) => bindingStatus[key] === "error").length;
   const loadingBindings = bindingKeys.filter((key) => bindingStatus[key] === "loading").length;
+  const heroTitle = activePage === "inspector" ? "Server-driven UI cockpit" : "UI management workspace";
+  const heroCopy =
+    activePage === "inspector"
+      ? "Server-Driven UI Platform that generates UI layouts on the server using a Screen Definition DSL."
+      : "Plan and edit layouts, experiments, and targeting segments from one workspace.";
 
   return (
     <div className="page">
+      <div className="page-tabs">
+        <button
+          className={`tab ${activePage === "inspector" ? "tab--active" : ""}`}
+          onClick={() => setActivePage("inspector")}
+        >
+          Inspector
+        </button>
+        <button className={`tab ${activePage === "manager" ? "tab--active" : ""}`} onClick={() => setActivePage("manager")}>
+          UI Manager
+        </button>
+        {(managerMessage || layoutStatus) && <span className="tab-status">{managerMessage || layoutStatus}</span>}
+      </div>
       <header className="hero">
         <div>
-          <p className="hero__eyebrow">Visual inspector</p>
-          <h1>Server-driven UI cockpit</h1>
-          <p className="hero__copy">
-            Server-Driven UI Platform that generates UI layouts on the server using a Screen Definition DSL.
-          </p>
+          <p className="hero__eyebrow">{activePage === "inspector" ? "Visual inspector" : "Design ops"}</p>
+          <h1>{heroTitle}</h1>
+          <p className="hero__copy">{heroCopy}</p>
           <div className="hero__chips">
-            <Badge className={usingServerSchema ? "badge--success" : "badge--ghost"}>
-              {usingServerSchema ? "Live server schema" : "Local fallback"}
-            </Badge>
-            <Badge className={hasErrors ? "badge--warning" : "badge--muted"}>
-              {hasErrors ? "Partial data (fallbacks applied)" : "Data bindings healthy"}
-            </Badge>
-            <Badge className="badge--ghost">
-              {params.platform} · v{params.appVersion || "—"}
-            </Badge>
+            {activePage === "inspector" ? (
+              <>
+                <Badge className={usingServerSchema ? "badge--success" : "badge--ghost"}>
+                  {usingServerSchema ? "Live server schema" : "Local fallback"}
+                </Badge>
+                <Badge className={hasErrors ? "badge--warning" : "badge--muted"}>
+                  {hasErrors ? "Partial data (fallbacks applied)" : "Data bindings healthy"}
+                </Badge>
+                <Badge className="badge--ghost">
+                  {params.platform} · v{params.appVersion || "—"}
+                </Badge>
+              </>
+            ) : (
+              <>
+                <Badge className="badge--ghost">Layouts · {SCREEN_OPTIONS.length} screens</Badge>
+                <Badge className="badge--muted">Experiments · {experimentsList.length}</Badge>
+                <Badge className="badge--success">Segments · {segmentsList.length}</Badge>
+              </>
+            )}
           </div>
         </div>
         <div className="hero__stats">
-          <Stat label="Screen" value={params.screenId || "home"} hint="ID currently loaded" />
-          <Stat
-            label="Bindings"
-            value={bindingKeys.length}
-            hint={`${bindingKeys.length - errorBindings - loadingBindings} healthy · ${loadingBindings} loading`}
-          />
-          <Stat label="Events" value={events.length} hint="Recent render & analytics events" />
+          {activePage === "inspector" ? (
+            <>
+              <Stat label="Screen" value={params.screenId || "home"} hint="ID currently loaded" />
+              <Stat
+                label="Bindings"
+                value={bindingKeys.length}
+                hint={`${bindingKeys.length - errorBindings - loadingBindings} healthy · ${loadingBindings} loading`}
+              />
+              <Stat label="Events" value={events.length} hint="Recent render & analytics events" />
+            </>
+          ) : (
+            <>
+              <Stat label="Layouts" value={`${SCREEN_OPTIONS.length} screens`} hint={`Draft v${layoutVersion} · ${layoutScreen}`} />
+              <Stat label="Experiments" value={experimentsList.length} hint="Active + planned" />
+              <Stat label="Segments" value={segmentsList.length} hint="Targeted cohorts" />
+            </>
+          )}
         </div>
       </header>
 
-      <div className="content-grid">
-        <div className="stack">
+      {activePage === "inspector" ? (
+        <div className="split-layout">
+          <section className="device-column">
+            <div className="device-shell">
+              <div className="device-status">
+                <div>
+                  <p className="muted">Screen</p>
+                  <strong>{params.screenId || "home"}</strong>
+                </div>
+                <div className="device-status__right">
+                  <span className={`dot dot--${usingServerSchema ? "accent" : "muted"}`} />
+                  <span className="muted">{params.platform}</span>
+                </div>
+              </div>
+              <div className="device-bezel">
+                <div className="device-notch" aria-hidden />
+                <div className="preview-surface">
+                  {rendered ?? <div className="muted">No schema loaded yet.</div>}
+                </div>
+              </div>
+              <div className="device-meta">
+                <Pill>{usingServerSchema ? "Server schema" : "Local definition"}</Pill>
+                <Pill>{params.platform} · v{params.appVersion || "—"}</Pill>
+                {loadingBindings > 0 && <Pill className="pill--warning">Resolving bindings…</Pill>}
+                {hasErrors && <Pill className="pill--danger">Showing partial content</Pill>}
+              </div>
+            </div>
+          </section>
+
+          <section className="control-column stack">
+            <Card>
+              <CardHeader>
+                <CardTitle>Control panel</CardTitle>
+                <CardDescription>
+                  Change screens, tweak experiments, and refresh the rendered layout in the device preview.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="stack">
+                <div className="form-grid">
+                  <div>
+                    <Label htmlFor="screenId">Screen ID</Label>
+                    <select
+                      id="screenId"
+                      className="input"
+                      value={params.screenId}
+                      onChange={(e) => setParams((prev) => ({ ...prev, screenId: e.target.value }))}
+                    >
+                      {SCREEN_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="platform">Platform</Label>
+                    <select
+                      id="platform"
+                      className="input"
+                      value={params.platform}
+                      onChange={(e) => setParams((prev) => ({ ...prev, platform: e.target.value }))}
+                    >
+                      {PLATFORM_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="appVersion">App version</Label>
+                    <Input
+                      id="appVersion"
+                      value={params.appVersion}
+                      onChange={(e) => setParams((prev) => ({ ...prev, appVersion: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="country">Country</Label>
+                    <Input
+                      id="country"
+                      value={params.country}
+                      placeholder="e.g. US, BR"
+                      onChange={(e) => setParams((prev) => ({ ...prev, country: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="segment">Segment</Label>
+                    <Input
+                      id="segment"
+                      value={params.segment}
+                      placeholder="e.g. beta_users"
+                      onChange={(e) => setParams((prev) => ({ ...prev, segment: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="exp_home_hero">exp_home_hero</Label>
+                    <select
+                      id="exp_home_hero"
+                      className="input"
+                      value={params.exp_home_hero}
+                      onChange={(e) => setParams((prev) => ({ ...prev, exp_home_hero: e.target.value }))}
+                    >
+                      {HERO_EXPERIMENT_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="home_list_layout">home_list_layout</Label>
+                    <select
+                      id="home_list_layout"
+                      className="input"
+                      value={params.home_list_layout}
+                      onChange={(e) => setParams((prev) => ({ ...prev, home_list_layout: e.target.value }))}
+                    >
+                      {HOME_LIST_LAYOUT_OPTIONS.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="button-row">
+                  <Button onClick={() => loadSchema("server")} disabled={loading}>
+                    {loading ? "Loading..." : "Fetch server schema"}
+                  </Button>
+                  <Button variant="outline" onClick={() => loadSchema("fallback")} disabled={loading}>
+                    Use fallback definition
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="panel-grid">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Events & analytics</CardTitle>
+                  <CardDescription>Recent renderer signals and optional console forwarding.</CardDescription>
+                </CardHeader>
+                <CardContent className="stack">
+                  <Toggle
+                    checked={forwardAnalytics}
+                    onChange={(e) => setForwardAnalytics(e.target.checked)}
+                    label="Forward analytics events to console"
+                  />
+                  <div style={{ overflowX: "auto" }}>
+                    <table className="log-table">
+                      <thead>
+                        <tr>
+                          <th>Time</th>
+                          <th>Message</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {events.length === 0 ? (
+                          <tr>
+                            <td colSpan={2} className="muted">
+                              Events will appear here.
+                            </td>
+                          </tr>
+                        ) : (
+                          [...events].reverse().slice(0, 10).map((event) => (
+                            <tr key={event.id}>
+                              <td className="muted">{new Date(event.ts).toLocaleTimeString()}</td>
+                              <td>{event.message}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+        </div>
+      ) : (
+        <div className="manager-grid">
           <Card>
             <CardHeader>
-              <CardTitle>Inspector controls</CardTitle>
-              <CardDescription>Adjust request context, experiments, and refresh the rendered schema.</CardDescription>
+              <CardTitle>Layout studio</CardTitle>
+              <CardDescription>Edit and publish layouts per screen and version.</CardDescription>
             </CardHeader>
             <CardContent className="stack">
               <div className="form-grid">
                 <div>
-                  <Label htmlFor="screenId">Screen ID</Label>
-                  <Input
-                    id="screenId"
-                    value={params.screenId}
-                    onChange={(e) => setParams((prev) => ({ ...prev, screenId: e.target.value }))}
-                  />
+                  <Label htmlFor="layoutScreen">Screen</Label>
+                  <select
+                    id="layoutScreen"
+                    className="input"
+                    value={layoutScreen}
+                    onChange={(e) => setLayoutScreen(e.target.value)}
+                  >
+                    {SCREEN_OPTIONS.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <Label htmlFor="platform">Platform</Label>
+                  <Label htmlFor="layoutVersion">Layout version</Label>
                   <Input
-                    id="platform"
-                    value={params.platform}
-                    onChange={(e) => setParams((prev) => ({ ...prev, platform: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="appVersion">App version</Label>
-                  <Input
-                    id="appVersion"
-                    value={params.appVersion}
-                    onChange={(e) => setParams((prev) => ({ ...prev, appVersion: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="country">Country</Label>
-                  <Input
-                    id="country"
-                    value={params.country}
-                    placeholder="e.g. US, BR"
-                    onChange={(e) => setParams((prev) => ({ ...prev, country: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="segment">Segment</Label>
-                  <Input
-                    id="segment"
-                    value={params.segment}
-                    placeholder="e.g. beta_users"
-                    onChange={(e) => setParams((prev) => ({ ...prev, segment: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="exp_home_hero">exp_home_hero</Label>
-                  <Input
-                    id="exp_home_hero"
-                    value={params.exp_home_hero}
-                    onChange={(e) => setParams((prev) => ({ ...prev, exp_home_hero: e.target.value }))}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="home_list_layout">home_list_layout</Label>
-                  <Input
-                    id="home_list_layout"
-                    value={params.home_list_layout}
-                    onChange={(e) => setParams((prev) => ({ ...prev, home_list_layout: e.target.value }))}
+                    id="layoutVersion"
+                    value={layoutVersion}
+                    onChange={(e) => setLayoutVersion(e.target.value)}
+                    placeholder="v1, v2"
                   />
                 </div>
               </div>
+              <Textarea
+                value={layoutDraft}
+                onChange={(e) => setLayoutDraft(e.target.value)}
+                placeholder='Paste or edit layout JSON for this screen'
+              />
               <div className="button-row">
-                <Button onClick={() => loadSchema("server")} disabled={loading}>
-                  {loading ? "Loading..." : "Fetch server schema"}
-                </Button>
-                <Button variant="outline" onClick={() => loadSchema("fallback")} disabled={loading}>
-                  Use fallback definition
+                <Button onClick={() => handleSaveLayout(false)}>Save draft</Button>
+                <Button variant="outline" onClick={() => handleSaveLayout(true)}>
+                  Publish layout
                 </Button>
               </div>
-              <div className="info-row">
-                <Pill>{usingServerSchema ? "Server schema" : "Local definition"}</Pill>
-                {loadingBindings > 0 && <Pill className="pill--warning">Resolving bindings…</Pill>}
-                {hasErrors && <Pill className="pill--danger">Showing partial content</Pill>}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Data bindings</CardTitle>
-              <CardDescription>Track loading state and failures for each binding key.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {bindingKeys.length === 0 ? (
-                <div className="empty">Bindings will appear after the first schema load.</div>
-              ) : (
-                <div className="bindings">
-                  {Object.entries(bindingStatus).map(([key, status]) => (
-                    <div key={key} className={`bindings__item${errors[key] ? " --error" : ""}`}>
-                      <strong>{key}</strong> · {status}
-                      {errors[key] ? ` (${errors[key]})` : null}
-                    </div>
-                  ))}
-                </div>
+              {(layoutStatus || managerMessage) && (
+                <div className="muted-strong">{layoutStatus || managerMessage}</div>
               )}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Events & analytics</CardTitle>
-              <CardDescription>Recent renderer signals and optional forwarding to console.</CardDescription>
+              <CardTitle>Experiment lab</CardTitle>
+              <CardDescription>Control/treatment variants and rollout notes.</CardDescription>
             </CardHeader>
             <CardContent className="stack">
-              <Toggle
-                checked={forwardAnalytics}
-                onChange={(e) => setForwardAnalytics(e.target.checked)}
-                label="Forward analytics events to console"
-              />
-              <div style={{ overflowX: "auto" }}>
-                <table className="log-table">
-                  <thead>
-                    <tr>
-                      <th>Time</th>
-                      <th>Message</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {events.length === 0 ? (
-                      <tr>
-                        <td colSpan={2} className="muted">
-                          Events will appear here.
-                        </td>
-                      </tr>
-                    ) : (
-                      [...events].reverse().slice(0, 30).map((event) => (
-                        <tr key={event.id}>
-                          <td className="muted">{new Date(event.ts).toLocaleTimeString()}</td>
-                          <td>{event.message}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+              <div className="mini-table">
+                <div className="mini-table__head">
+                  <span>Name</span>
+                  <span>Variants</span>
+                  <span>Audience</span>
+                  <span>Status</span>
+                </div>
+                {experimentsList.map((exp) => (
+                  <div className="mini-table__row" key={exp.name}>
+                    <strong>{exp.name}</strong>
+                    <span className="muted">
+                      {exp.control} vs {exp.treatment}
+                    </span>
+                    <span>{exp.audience}</span>
+                    <span className="pill">{exp.status}</span>
+                  </div>
+                ))}
               </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>CMS / Editor (mock)</CardTitle>
-              <CardDescription>Validate or persist a schema payload to the mock local store.</CardDescription>
-            </CardHeader>
-            <CardContent className="stack">
-              <Textarea
-                value={editorJson}
-                onChange={(e) => setEditorJson(e.target.value)}
-                placeholder='Paste UISchema JSON here'
-              />
+              <div className="form-grid">
+                <div>
+                  <Label htmlFor="expName">Name</Label>
+                  <Input
+                    id="expName"
+                    value={newExperiment.name}
+                    onChange={(e) => setNewExperiment((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="exp_checkout_hero"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="expControl">Control</Label>
+                  <Input
+                    id="expControl"
+                    value={newExperiment.control}
+                    onChange={(e) => setNewExperiment((prev) => ({ ...prev, control: e.target.value }))}
+                    placeholder="A"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="expTreatment">Treatment</Label>
+                  <Input
+                    id="expTreatment"
+                    value={newExperiment.treatment}
+                    onChange={(e) => setNewExperiment((prev) => ({ ...prev, treatment: e.target.value }))}
+                    placeholder="B"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="expAudience">Audience</Label>
+                  <Input
+                    id="expAudience"
+                    value={newExperiment.audience}
+                    onChange={(e) => setNewExperiment((prev) => ({ ...prev, audience: e.target.value }))}
+                    placeholder="all, US, beta_users"
+                  />
+                </div>
+              </div>
               <div className="button-row">
-                <Button onClick={() => validateAndPreview(editorJson)}>Validate & Preview</Button>
-                <Button variant="outline" onClick={() => saveToCmsStore("draft")}>
+                <Button variant="outline" onClick={() => handleCreateExperiment("draft")}>
                   Save draft
                 </Button>
-                <Button variant="ghost" onClick={() => saveToCmsStore("published")}>
-                  Publish
-                </Button>
+                <Button onClick={() => handleCreateExperiment("active")}>Launch experiment</Button>
               </div>
-              {editorStatus && <div className="muted-strong">{editorStatus}</div>}
-              {cmsStoreMessage && <div className="muted-strong">{cmsStoreMessage}</div>}
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="stack">
-          <Card>
-            <CardHeader>
-              <CardTitle>Rendered preview</CardTitle>
-              <CardDescription>Live view of the schema rendered via @sdui/ui-web.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="preview-surface">{rendered ?? <div className="muted">No schema loaded yet.</div>}</div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Schema JSON</CardTitle>
-              <CardDescription>Raw payload and experiments attached to the rendered screen.</CardDescription>
+              <CardTitle>Segments & audiences</CardTitle>
+              <CardDescription>Targeting rules per cohort.</CardDescription>
             </CardHeader>
             <CardContent className="stack">
-              {schema?.experiments && (
-                <div className="chip">
-                  Experiments
-                  <span className="muted">{JSON.stringify(schema.experiments)}</span>
+              <div className="mini-table">
+                <div className="mini-table__head">
+                  <span>Name</span>
+                  <span>Country</span>
+                  <span>Rule</span>
+                  <span>Status</span>
                 </div>
-              )}
-              <pre className="json-viewer">{schema ? JSON.stringify(schema, null, 2) : "No schema loaded yet."}</pre>
+                {segmentsList.map((seg) => (
+                  <div className="mini-table__row" key={seg.name}>
+                    <strong>{seg.name}</strong>
+                    <span className="muted">{seg.country ?? "Any"}</span>
+                    <span className="muted">{seg.rule}</span>
+                    <span className="pill">{seg.status}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="form-grid">
+                <div>
+                  <Label htmlFor="segmentName">Segment name</Label>
+                  <Input
+                    id="segmentName"
+                    value={newSegment.name}
+                    onChange={(e) => setNewSegment((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="vip_users"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="segmentCountry">Country</Label>
+                  <Input
+                    id="segmentCountry"
+                    value={newSegment.country}
+                    onChange={(e) => setNewSegment((prev) => ({ ...prev, country: e.target.value }))}
+                    placeholder="Any"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="segmentRule">Rule</Label>
+                  <Input
+                    id="segmentRule"
+                    value={newSegment.rule}
+                    onChange={(e) => setNewSegment((prev) => ({ ...prev, rule: e.target.value }))}
+                    placeholder='appVersion >= 2.0.0 && locale == "en"'
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="segmentStatus">Status</Label>
+                  <select
+                    id="segmentStatus"
+                    className="input"
+                    value={newSegment.status}
+                    onChange={(e) => setNewSegment((prev) => ({ ...prev, status: e.target.value }))}
+                  >
+                    <option value="active">active</option>
+                    <option value="paused">paused</option>
+                    <option value="draft">draft</option>
+                  </select>
+                </div>
+              </div>
+              <div className="button-row">
+                <Button variant="outline" onClick={() => handleCreateSegment("draft")}>
+                  Save draft
+                </Button>
+                <Button onClick={() => handleCreateSegment(newSegment.status || "active")}>Save segment</Button>
+              </div>
             </CardContent>
           </Card>
         </div>
-      </div>
+      )}
     </div>
   );
 }
