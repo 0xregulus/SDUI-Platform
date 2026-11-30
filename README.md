@@ -140,7 +140,5 @@ docs/              PRD, technical design (TDD), architecture diagrams, screensho
 - **Native is a renderer, not an app.** There is no mobile app in the repo, and `@sdui/native-ui` components are placeholders, so the native renderer is only exercised by tests.
 - **UI Manager does not persist anything.** Layout, experiment and segment edits stay in the browser; the server has no write endpoints.
 - **Config lives in code.** The rollout and capability matrices are static TypeScript, and default flags and experiments are in-memory.
-- **Typecheck currently fails.** `npm run typecheck` (`tsc -b`) does not pass: locally it reports implicit-`any` and spread-type errors in `apps/server/src/app.ts` and `packages/ui-native/src/UiRendererNative.ts`, and on a clean CI checkout it fails with TS6305 (committed `tsconfig.tsbuildinfo` files with no matching `dist/` output). The CI typecheck step therefore fails before the tests run; `npm test` passes locally.
 - **The web production build needs the packages built first.** `npm run build:web` resolves `@sdui/*` through each package's `dist/` entry, which exists only after a successful `npm run build`.
-- **Header name mismatch.** The Inspector sends the segment as `x-segment`, while the server reads `x-user-segment`, so segment targeting from the Inspector's server fetch doesn't take effect.
 - **Next steps:** persistence and RBAC for the UI Manager, in-app preview of edited layouts using `buildScreenFromDefinition`, and moving rollout and capability config to a datastore (see `docs/README.md` §4.4).
