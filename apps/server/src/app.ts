@@ -70,7 +70,7 @@ export function createApp(services: Partial<ServicesBundle> = {}) {
 
   app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
-    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization, x-platform, x-app-version, accept-language, x-shadow-mode, x-api-key");
+    res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization, x-platform, x-app-version, accept-language, x-country, x-user-segment, x-shadow-mode, x-api-key");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
     if (req.method === "OPTIONS") {
       return res.sendStatus(200);

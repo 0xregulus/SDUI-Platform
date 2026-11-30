@@ -91,7 +91,7 @@ async function fetchServerSchema(params: InspectorParams, timeoutMs = 2000): Pro
       "x-app-version": params.appVersion || "1.0.0",
       "accept-language": navigator.language,
       ...(params.country ? { "x-country": params.country } : {}),
-      ...(params.segment ? { "x-segment": params.segment } : {}),
+      ...(params.segment ? { "x-user-segment": params.segment } : {}),
       "x-shadow-mode": "shadow"
     },
     signal: controller.signal
