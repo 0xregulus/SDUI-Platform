@@ -10,3 +10,4 @@ coverage/
 /.npm/
 /.cache/
 apps/web/dist/
+*.tsbuildinfo
